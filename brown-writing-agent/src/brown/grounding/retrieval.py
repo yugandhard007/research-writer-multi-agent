@@ -14,7 +14,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-SOURCE_HEADER = re.compile(r"^#{2,4}\s*Source\s*\[(\d+)\]\s*:?\s*(.*)$", re.MULTILINE)
+SOURCE_HEADER = re.compile(r"^#{2,4}\s*Source\s*\[([\w-]+)\]\s*:?\s*(.*)$", re.MULTILINE)
 TOKEN = re.compile(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*")
 
 # Small English stop-word list: enough to keep BM25 focused on content words.

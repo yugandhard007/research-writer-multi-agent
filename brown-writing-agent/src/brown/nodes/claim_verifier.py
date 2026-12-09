@@ -155,15 +155,21 @@ class ClaimVerifier:
         max_claims: int = 30,
         top_k: int = 6,
         batch_size: int = 8,
+        guideline: str | None = None,
         index: ResearchIndex | None = None,
     ) -> None:
         self.research = research
+        # Facts the author put in the brief (worked examples, named tools) are legitimate sources too.
+        # They are indexed as source "guideline" so they are not flagged as unsupported.
+        self.evidence_text = research.content
+        if guideline and guideline.strip():
+            self.evidence_text += f"\n\n### Source [guideline]: article_guideline.md\n\n{guideline}"
         self.extractor_model = extractor_model
         self.judge_model = judge_model
         self.max_claims = max_claims
         self.top_k = top_k
         self.batch_size = batch_size
-        self.index = index or ResearchIndex(research.content)
+        self.index = index or ResearchIndex(self.evidence_text)
 
     async def extract(self, article: Article) -> list[Claim]:
         return await ClaimExtractor(article, self.extractor_model, max_claims=self.max_claims).ainvoke()
@@ -200,7 +206,7 @@ class ClaimVerifier:
             explanation=judgement.explanation,
         )
         if judgement.verdict in ("supported", "contradicted"):
-            check.quote_verified = quote_in_research(judgement.evidence_quote, self.research.content)
+            check.quote_verified = quote_in_research(judgement.evidence_quote, self.evidence_text)
             if not check.quote_verified:
                 check.verdict = "not_found"
                 check.explanation = f"Judge said {judgement.verdict}, but its quote is not in the research. " + judgement.explanation

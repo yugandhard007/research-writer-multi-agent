@@ -133,3 +133,31 @@ def test_report_markdown_and_json() -> None:
 
 def test_empty_report_is_fully_grounded() -> None:
     assert FactCheckReport(checks=[]).grounded_rate == 1.0
+
+
+def test_guideline_is_indexed_as_its_own_source() -> None:
+    guideline = "Use this worked example: a customer asks how to stop a headache without medicine."
+    verifier = ClaimVerifier(RESEARCH, FakeModel(responses=[]), FakeModel(responses=[]), guideline=guideline)
+    top_chunk, _ = verifier.index.search("customer asks how to stop a headache", top_k=1)[0]
+    assert top_chunk.source_id == "guideline"
+    assert top_chunk.source_url == "article_guideline.md"
+
+
+@pytest.mark.asyncio
+async def test_quote_from_guideline_is_accepted() -> None:
+    guideline = "Mention Opik or LangSmith for observability, such as evaluation and monitoring."
+    claims = ClaimsOutput(claims=[Claim(text="Opik and LangSmith can be used for observability.", location="Tools")])
+    judged = JudgementsOutput(
+        judgements=[
+            Judgement(
+                claim_id=0,
+                verdict="supported",
+                evidence_quote="Opik or LangSmith for observability, such as evaluation and monitoring",
+                source_id="guideline",
+            )
+        ]
+    )
+    verifier = ClaimVerifier(RESEARCH, fake(claims), fake(judged), guideline=guideline)
+    report = await verifier.ainvoke(Article(content="x"))
+    assert report.checks[0].verdict == "supported" and report.checks[0].quote_verified
+    assert report.checks[0].source_url == "article_guideline.md"

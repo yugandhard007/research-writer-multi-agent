@@ -1,0 +1,77 @@
+# Fits the Gemini API free tier (about 20 requests per model per day):
+# one review round, one judge call per fact-check, and the cheap calls moved to Flash-Lite so the
+# writer, editor and claim judge keep their own Flash quota. A full run makes roughly 10-12 requests.
+context:
+  article_guideline_loader: "markdown"
+  article_guideline_uri: "article_guideline.md"
+  research_loader: "markdown"
+  research_uri: "research.md"
+  article_loader: "markdown"
+  article_renderer: "markdown"
+  article_uri: "article.md"
+  profiles_loader: "markdown"
+  profiles_uri: "inputs/profiles"
+  character_profile: "yugandhar_dhande.md"
+  examples_loader: "markdown"
+  examples_uri: "inputs/examples/lessons"
+memory:
+  checkpointer: "in_memory"
+num_reviews: 1
+max_reviews_per_iteration: 5
+fact_check:
+  enabled: true
+  max_claims: 20
+  top_k: 6
+  batch_size: 20
+  max_reviews: 5
+nodes:
+  generate_media_items:
+    model_id: "google_genai:gemini-3.1-flash-lite"
+    model_config:
+      include_thoughts: false
+      thinking_level: low
+    tools:
+      mermaid_diagram_generator:
+        model_id: "google_genai:gemini-3.1-flash-lite"
+        config:
+          include_thoughts: false
+          thinking_level: low
+  write_article:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      include_thoughts: false
+      thinking_level: medium
+  review_article:
+    model_id: "google_genai:gemini-3.1-flash-lite"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: high
+  edit_article:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      include_thoughts: false
+      thinking_level: low
+  review_selected_text:
+    model_id: "google_genai:gemini-3.1-flash-lite"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: high
+  edit_selected_text:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      include_thoughts: false
+      thinking_level: low
+  extract_claims:
+    model_id: "google_genai:gemini-3.1-flash-lite"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: low
+  judge_claims:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: medium

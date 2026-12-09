@@ -70,22 +70,42 @@ claim is anchored to the research span that settles it
 |---|---|---|---|---|---|
 | None (Brown before this change) | 37% | – | 0% | 0% | 100% |
 | Lexical baseline (BM25 + word coverage ≥ 0.75) | 56% | 72% | 76% | 43% | 50% |
-| LLM judge + quote check | *run `make fact-check-eval`* | | | | |
+| LLM judge + quote check (Gemini Flash) | **100%** | **100%** | **100%** | **100%** | **100%** |
 
 Retrieval recall (the settling span is in the top-k chunks): 71% at k=1, 91% at k=4, **97% at k=6**, 100% at k=8.
 The lexical baseline shows why the judge has to be an LLM: "prompt injection is LLM01" and "prompt injection is
 LLM07" share almost every word, so overlap alone cannot tell them apart without also rejecting half of the true
-claims. Raw numbers: [docs/results](docs/results/).
+claims. The LLM judge got all 54 right, with the same result before and after the quote check. Treat that as
+"the judge handles clear single-detail changes", not as a general accuracy figure: the claims are hand-written
+and each one hinges on one detail. The next step is a harder set built from claims in real drafts (below).
+Raw numbers: [docs/results](docs/results/).
+
+### First real draft
+
+On a real run (the context-engineering sample brief, Gemini Flash), the verifier extracted 25 claims from the
+first draft: 5 supported by the research, 0 contradicted, 20 not found
+([report](docs/results/first_draft_fact_check.json)). The 20 fell into three groups:
+
+- **Invented specifics:** for a worked example about a headache, the writer added medical claims such as
+  "rehydration alleviates symptoms within 30 to 180 minutes". None of the sources say this.
+- **Background the writer added from its own knowledge:** dated history ("in 2022, AI applications were
+  primarily stateless chatbots") and descriptions of LangGraph, Qdrant and Redis.
+- **Facts that came from the brief, not the research:** the guideline itself asked for the headache example
+  and named Opik and LangSmith.
+
+The third group was a gap in the verifier: the author's brief is a legitimate source. The guideline is now
+indexed as its own evidence source (`[guideline]`), so those claims can be supported, while the first two
+groups are still sent back to the editor.
 
 ## Quick start
 
-Requirements: [`uv`](https://docs.astral.sh/uv/) and a `GOOGLE_API_KEY` (Gemini; the free tier from Google AI Studio
-is enough for Brown and the verifier). Nova also needs `PPLX_API_KEY` (or `TAVILY_API_KEY` with
+Requirements: [`uv`](https://docs.astral.sh/uv/) and a `GOOGLE_API_KEY` (Gemini, from Google AI Studio; see the free-tier note below
+for Brown and the verifier). Nova also needs `PPLX_API_KEY` (or `TAVILY_API_KEY` with
 `WEB_SEARCH_PROVIDER=tavily`) and `FIRECRAWL_API_KEY`.
 
 ```bash
 make install                       # uv sync in all five projects
-make test                          # 254 Brown tests + 7 Nova tests, fake models, no keys needed
+make test                          # 257 Brown tests + 7 Nova tests, fake models, no keys needed
 make fact-check-eval-offline       # labelled-set baselines, no keys needed
 ```
 
@@ -106,6 +126,10 @@ make nova-http      # terminal 1, http://localhost:8001/mcp
 make brown-http     # terminal 2, http://localhost:8002/mcp
 make client         # terminal 3
 ```
+
+On the Gemini API free tier (about 20 requests per model per day) a full run with `gemini-flash.yaml` runs out of
+quota. Use `CONFIG_FILE=configs/gemini-free-tier.yaml`: one review round, one judge call per fact-check, and the
+cheap calls on Flash-Lite, about 10 to 12 requests per article.
 
 `inputs/demo/llm-fact-checking/article_guideline.md` is a ready brief (an article about this very technique) to run
 the full research → write → verify loop on. `.mcp.json` starts Nova and Brown over stdio for Claude Code,
@@ -139,7 +163,7 @@ Perplexity / Tavily / Firecrawl (Nova's research tools), pytest, ruff, uv, GitHu
 
 - Try an NLI (entailment) model as a cheaper first-pass judge and send only uncertain claims to the LLM.
 - Check code samples in articles by executing them, not only by quoting docs.
-- Grow the labelled set with claims taken from real generated drafts, not only hand-written ones.
+- Grow the labelled set with claims taken from real generated drafts (the 100% on hand-written claims needs a harder test).
 
 ## Credits and license
 

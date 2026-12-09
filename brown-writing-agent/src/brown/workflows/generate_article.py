@@ -105,7 +105,7 @@ async def _generate_article_workflow(inputs: GenerateArticleInput, config: Runna
         writer(WorkflowProgress(progress=p_review, message="Generated reviews").model_dump(mode="json"))
 
         if app_config.fact_check.enabled:
-            report = await verify_claims(article, context["research"])
+            report = await verify_claims(article, context["research"], context["article_guideline"])
             save_fact_check_report(report, dir_path / app_config.context.build_article_uri(i - 1).with_suffix(".fact_check.json"))
             writer(WorkflowProgress(progress=p_review, message=f"Fact-checked article {i - 1}: {report.summary()}").model_dump(mode="json"))
             # Factual fixes go first: a well-styled but wrong article is the worst outcome.
@@ -148,7 +148,7 @@ async def _generate_article_workflow(inputs: GenerateArticleInput, config: Runna
     article_renderer.render(article, output_uri=article_path)
 
     if app_config.fact_check.enabled:
-        report = await verify_claims(article, context["research"])
+        report = await verify_claims(article, context["research"], context["article_guideline"])
         save_fact_check_report(report, article_path.with_suffix(".fact_check.json"))
         (dir_path / "fact_check.md").write_text(report.to_markdown(), encoding="utf-8")
         writer(WorkflowProgress(progress=99, message=f"Fact-checked final article: {report.summary()}").model_dump(mode="json"))
@@ -258,8 +258,8 @@ async def edit_based_on_reviews(
 
 
 @task(retry_policy=retry_policy)
-async def verify_claims(article: Article, research: Research) -> FactCheckReport:
-    """Extract the article's factual claims and check each one against the research."""
+async def verify_claims(article: Article, research: Research, article_guideline: ArticleGuideline) -> FactCheckReport:
+    """Extract the article's factual claims and check each one against the research and the guideline."""
     extractor_model, _ = build_model(app_config, node="extract_claims")
     judge_model, _ = build_model(app_config, node="judge_claims")
     settings = app_config.fact_check
@@ -270,6 +270,7 @@ async def verify_claims(article: Article, research: Research) -> FactCheckReport
         max_claims=settings.max_claims,
         top_k=settings.top_k,
         batch_size=settings.batch_size,
+        guideline=article_guideline.content,
     )
     return await verifier.ainvoke(article)
 

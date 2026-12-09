@@ -71,3 +71,8 @@ def test_coverage() -> None:
     chunk = index.search("batch API costs 50% less", top_k=1)[0][0]
     assert index.coverage("batch API costs less", chunk) == 1.0
     assert index.coverage("", chunk) == 0.0
+
+
+def test_split_sources_accepts_named_source_ids() -> None:
+    sources = split_sources("### Source [1]: a\n\nx\n\n### Source [guideline]: article_guideline.md\n\ny")
+    assert [s[0] for s in sources] == ["1", "guideline"]

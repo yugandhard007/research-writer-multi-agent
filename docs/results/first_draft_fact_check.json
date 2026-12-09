@@ -1,0 +1,362 @@
+{
+  "summary": {
+    "claims": 25,
+    "supported": 5,
+    "contradicted": 0,
+    "not_found": 20,
+    "grounded_rate": 0.2,
+    "quotes_rejected": 0
+  },
+  "checks": [
+    {
+      "claim_id": 0,
+      "claim": {
+        "text": "In 2022, AI applications were primarily stateless chatbots designed for basic question answering.",
+        "location": "Lesson 3: Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided evidence does not mention the state of AI applications in the year 2022.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 1,
+      "claim": {
+        "text": "Retrieval-Augmented Generation (RAG) pipelines connected language models to external data sources in 2023.",
+        "location": "Lesson 3: Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided evidence does not mention the year 2023 in relation to RAG pipelines.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 2,
+      "claim": {
+        "text": "Tool-calling agents enabled language models to execute actions across external software environments in 2024.",
+        "location": "Lesson 3: Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not mention tool-calling agents enabling external software execution specifically in 2024.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 3,
+      "claim": {
+        "text": "Prompt engineering optimizes individual input strings for single language model calls.",
+        "location": "Lesson 3: Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence describes prompt engineering as crafting static input strings or instructions for single tasks, but does not explicitly state it optimizes individual input strings for single LLM calls.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 4,
+      "claim": {
+        "text": "Context decay occurs when attention mechanisms distribute focus across irrelevant tokens as extra context accumulates.",
+        "location": "From Prompt to Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence discusses positional bias and the lost-in-the-middle phenomenon, but does not define or mention context decay.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 5,
+      "claim": {
+        "text": "Adding extra tokens to an inference call increases both computational cost and processing latency.",
+        "location": "From Prompt to Context Engineering"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence discusses inference costs and KV cache optimization, but does not explicitly state that adding extra tokens to an inference call increases computational cost and latency.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 6,
+      "claim": {
+        "text": "Computer scientist Andrej Karpathy described large language models as an operating system architecture where the neural network acts as the CPU and the context window functions as RAM.",
+        "location": "Understanding Context Engineering"
+      },
+      "verdict": "supported",
+      "evidence_quote": "The LLM is like the CPU and its https://docs.anthropic.com/en/docs/build-with-claude/context-windows?ref=blog.langchain.com is like the RAM, serving as the model\u2019s working memory.",
+      "source_id": "[57] https://news.mit.edu/2025/unpacking-large-language-model-bias-0617",
+      "source_url": "",
+      "explanation": "The evidence confirms that Andrej Karpathy likens LLMs to an operating system where the LLM acts as the CPU and the context window functions as RAM.",
+      "quote_verified": true,
+      "judge_verdict": "supported"
+    },
+    {
+      "claim_id": 7,
+      "claim": {
+        "text": "Language models exhibit a positional attention bias where they retain information near the beginning or end of a prompt more effectively than information in the middle.",
+        "location": "2. Information Overload and \"Lost-in-the-Middle\""
+      },
+      "verdict": "supported",
+      "evidence_quote": "Researchers from the University of Washington, MIT, Google Cloud AI Research, and Google identified that large language models (LLMs) exhibit an inherent attention bias: they preferentially attend to tokens at the beginning and end of input sequences, causing a drop in accuracy when essential information appears in the middle.",
+      "source_id": "[54] https://www.marktechpost.com/2024/06/27/solving-the-lost-in-the-middle-problem-in-large-language-models-a-breakthrough-in-attention-calibration/",
+      "source_url": "",
+      "explanation": "The evidence explicitly confirms that LLMs exhibit an attention bias favoring information at the beginning and end of input sequences over the middle.",
+      "quote_verified": true,
+      "judge_verdict": "supported"
+    },
+    {
+      "claim_id": 8,
+      "claim": {
+        "text": "Placing key facts or retrieval chunks in the middle of a long prompt leads to lower task accuracy.",
+        "location": "2. Information Overload and \"Lost-in-the-Middle\""
+      },
+      "verdict": "supported",
+      "evidence_quote": "This leads to reduced accuracy when critical information is situated in the middle.",
+      "source_id": "[57] https://news.mit.edu/2025/unpacking-large-language-model-bias-0617",
+      "source_url": "",
+      "explanation": "The evidence states that having critical information situated in the middle leads to reduced model accuracy.",
+      "quote_verified": true,
+      "judge_verdict": "supported"
+    },
+    {
+      "claim_id": 9,
+      "claim": {
+        "text": "Context drift occurs when conflicting statements accumulate in working memory over time.",
+        "location": "3. Context Drift and Poisoning"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided evidence does not define context drift as conflicting statements accumulating in working memory over time.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 10,
+      "claim": {
+        "text": "Context poisoning occurs when an unvalidated model error or hallucination enters the message history and is referenced as factual state in subsequent turns.",
+        "location": "3. Context Drift and Poisoning"
+      },
+      "verdict": "supported",
+      "evidence_quote": "Context poisoning happens when a https://www.datacamp.com/blog/ai-hallucination or error ends up in your AI system\u2019s context and then gets referenced over and over in future responses.",
+      "source_id": "[57] https://news.mit.edu/2025/unpacking-large-language-model-bias-0617",
+      "source_url": "",
+      "explanation": "The evidence confirms that context poisoning occurs when an error or hallucination enters the context and is repeatedly referenced.",
+      "quote_verified": true,
+      "judge_verdict": "supported"
+    },
+    {
+      "claim_id": 11,
+      "claim": {
+        "text": "Tool confusion occurs when an agent fails to select the appropriate action schema.",
+        "location": "4. Tool Confusion"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided evidence discusses tool confusion and management strategies, but does not define it as failing to select the appropriate action schema.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 12,
+      "claim": {
+        "text": "Exposing an agent to dozens of tools simultaneously causes overlapping descriptions that confuse the model's action selection logic.",
+        "location": "4. Tool Confusion"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not explicitly state that exposing an agent to dozens of tools simultaneously causes overlapping descriptions that confuse action selection logic.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 13,
+      "claim": {
+        "text": "Restricting available tools to under 30 options improves action selection accuracy by 3x.",
+        "location": "1. Selecting the Right Context"
+      },
+      "verdict": "supported",
+      "evidence_quote": "Their study found that keeping tool selections under 30 tools gave three times better tool selection accuracy and much shorter prompts.",
+      "source_id": "[57] https://news.mit.edu/2025/unpacking-large-language-model-bias-0617",
+      "source_url": "",
+      "explanation": "The evidence confirms that keeping tool selections under 30 tools results in three times better tool selection accuracy.",
+      "quote_verified": true,
+      "judge_verdict": "supported"
+    },
+    {
+      "claim_id": 14,
+      "claim": {
+        "text": "Positioning critical execution rules at both the extreme beginning and end of a prompt counters positional attention loss.",
+        "location": "1. Selecting the Right Context"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence mentions placing details at the beginning or end of prompts, but does not specify placing them at both extreme ends simultaneously to counter positional attention loss.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 15,
+      "claim": {
+        "text": "YAML uses fewer repetitive quotes and brackets than JSON when embedding structured context data, reducing token consumption.",
+        "location": "4. Format Optimization"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not discuss YAML having fewer quotes and brackets than JSON or reducing token consumption as a result.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 16,
+      "claim": {
+        "text": "Opik is an observability platform used for monitoring execution traces and context token distribution.",
+        "location": "4. Format Optimization"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not mention Opik or its use as an observability platform.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 17,
+      "claim": {
+        "text": "LangSmith is an observability platform used for monitoring execution traces and tracking prompt traces.",
+        "location": "4. Format Optimization"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not mention LangSmith.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 18,
+      "claim": {
+        "text": "Dehydration is a common cause of tension headaches, and rehydration alleviates symptoms within 30 to 180 minutes.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not contain information about dehydration or tension headaches.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 19,
+      "claim": {
+        "text": "Applying a cold compress constricts local blood vessels, reducing inflammation and acute tension pain.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided text does not contain any information about cold compresses or tension pain.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 20,
+      "claim": {
+        "text": "Deep breathing and targeted physical breaks reduce muscle stress to mitigate tension-type headaches.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence does not mention deep breathing or physical breaks for tension-type headaches.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 21,
+      "claim": {
+        "text": "PyYAML is a Python library used to convert Python dictionaries into YAML strings.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence discusses YAML and XML context formatting but does not mention the PyYAML library.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 22,
+      "claim": {
+        "text": "LangGraph is an orchestration framework used to manage stateful multi-turn agent logic.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence includes links referencing LangGraph but does not define or state its function as described.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 23,
+      "claim": {
+        "text": "Microsoft Semantic Kernel is an orchestration framework used to manage stateful multi-turn agent logic.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The evidence mentions Semantic Kernel and agent orchestration patterns but does not explicitly state the claim.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    },
+    {
+      "claim_id": 24,
+      "claim": {
+        "text": "Qdrant and Redis are database systems used for vector embeddings and memory indexing.",
+        "location": "A Practical Implementation Example"
+      },
+      "verdict": "not_found",
+      "evidence_quote": "",
+      "source_id": "",
+      "source_url": "",
+      "explanation": "The provided evidence does not mention Qdrant or Redis.",
+      "quote_verified": false,
+      "judge_verdict": "not_found"
+    }
+  ]
+}
