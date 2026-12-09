@@ -18,7 +18,7 @@ max_reviews_per_iteration: 5
 fact_check:
   enabled: true
   max_claims: 30
-  top_k: 4
+  top_k: 6
   batch_size: 8
   max_reviews: 5
 nodes:

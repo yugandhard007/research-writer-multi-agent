@@ -1,0 +1,59 @@
+{
+  "claims": 54,
+  "label_counts": {
+    "supported": 20,
+    "contradicted": 14,
+    "not_found": 20
+  },
+  "top_k": 6,
+  "research_chunks": {
+    "05_workflow_patterns": 282,
+    "08_react_practice": 425,
+    "06_tools": 707
+  },
+  "retrieval_recall_at_k": 0.971,
+  "verifiers": {
+    "always_supported": {
+      "n": 54,
+      "accuracy_3class": 0.37,
+      "flag_precision": 0.0,
+      "flag_recall": 0.0,
+      "flag_f1": 0.0,
+      "contradictions_caught": 0.0,
+      "supported_kept": 1.0,
+      "confusion": {
+        "supported": {
+          "supported": 20
+        },
+        "contradicted": {
+          "supported": 14
+        },
+        "not_found": {
+          "supported": 20
+        }
+      }
+    },
+    "lexical@0.75": {
+      "n": 54,
+      "accuracy_3class": 0.556,
+      "flag_precision": 0.722,
+      "flag_recall": 0.765,
+      "flag_f1": 0.743,
+      "contradictions_caught": 0.429,
+      "supported_kept": 0.5,
+      "confusion": {
+        "supported": {
+          "not_found": 10,
+          "supported": 10
+        },
+        "contradicted": {
+          "not_found": 6,
+          "supported": 8
+        },
+        "not_found": {
+          "not_found": 20
+        }
+      }
+    }
+  }
+}

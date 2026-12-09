@@ -12,7 +12,7 @@ def test_exact_quote_is_found() -> None:
 
 
 def test_quote_survives_whitespace_case_and_smart_quotes() -> None:
-    assert quote_in_research("the MODEL'S \"thoughts\"   are written in plain text", RESEARCH)
+    assert quote_in_research('the MODEL\'S "thoughts"   are written in plain text', RESEARCH)
 
 
 def test_near_verbatim_quote_is_found() -> None:
@@ -33,11 +33,9 @@ def test_too_short_quote_is_rejected() -> None:
 
 
 def test_normalise() -> None:
-    assert normalise("  A  “B”\n c ") == 'a b c'
+    assert normalise("  A  “B”\n c ") == "a b c"
 
 
 def test_long_quote_with_changed_number_is_rejected() -> None:
     # 13 of 14 words match, but the number differs: never accept that as evidence.
-    assert not quote_in_research(
-        "and it improved success rates on ALFWorld by 43% over imitation-learning baselines", RESEARCH
-    )
+    assert not quote_in_research("and it improved success rates on ALFWorld by 43% over imitation-learning baselines", RESEARCH)

@@ -1,0 +1,54 @@
+{"id": 0, "lesson": "06_tools", "claim": "LangChain recommends the @tool decorator as the simplest, preferred way to turn a Python function into a tool.", "label": "supported", "evidence_anchor": "decorator approach is generally preferred"}
+{"id": 1, "lesson": "06_tools", "claim": "LangChain recommends subclassing BaseTool as the preferred way to create most tools.", "label": "contradicted", "evidence_anchor": "decorator approach is generally preferred"}
+{"id": 2, "lesson": "06_tools", "claim": "Prompt-based tool calling also works with LLMs whose API does not natively support function calling.", "label": "supported", "evidence_anchor": "even those that do not natively support function calling"}
+{"id": 3, "lesson": "06_tools", "claim": "Gemini does not run parallel function calls itself; the developer's application has to orchestrate them.", "label": "supported", "evidence_anchor": "is not handled by Gemini itself"}
+{"id": 4, "lesson": "06_tools", "claim": "Gemini natively executes multiple independent function calls in parallel without any application logic.", "label": "contradicted", "evidence_anchor": "is not handled by Gemini itself"}
+{"id": 5, "lesson": "06_tools", "claim": "For best results, the set of active tools should be kept to a maximum of about 10 to 20.", "label": "supported", "evidence_anchor": "active set to a maximum of"}
+{"id": 6, "lesson": "06_tools", "claim": "For best results, an agent should keep 50 to 100 tools active at the same time.", "label": "contradicted", "evidence_anchor": "active set to a maximum of"}
+{"id": 7, "lesson": "06_tools", "claim": "In the OWASP Top 10 for LLM applications, prompt injection is listed as LLM01.", "label": "supported", "evidence_anchor": "Prompt injection** (LLM01)"}
+{"id": 8, "lesson": "06_tools", "claim": "In the OWASP Top 10 for LLM applications, prompt injection is listed as LLM07.", "label": "contradicted", "evidence_anchor": "Prompt injection** (LLM01)"}
+{"id": 9, "lesson": "06_tools", "claim": "OWASP's Excessive Agency risk (LLM08) warns against giving LLMs unchecked autonomy.", "label": "supported", "evidence_anchor": "(LLM08) warns against granting LLMs unchecked autonomy"}
+{"id": 10, "lesson": "06_tools", "claim": "OWASP lists Excessive Agency as LLM01.", "label": "contradicted", "evidence_anchor": "(LLM08) warns against granting LLMs unchecked autonomy"}
+{"id": 11, "lesson": "06_tools", "claim": "Smaller models such as LLaMa-13B can be fine-tuned with PEFT techniques to follow tool-use prompts.", "label": "supported", "evidence_anchor": "LLaMa-13B can be finetuned"}
+{"id": 12, "lesson": "06_tools", "claim": "Only models with more than 70 billion parameters can be fine-tuned to follow tool-use prompts reliably.", "label": "contradicted", "evidence_anchor": "LLaMa-13B can be finetuned"}
+{"id": 13, "lesson": "06_tools", "claim": "A LangChain tool's name, description and argument schema can be inspected through attributes such as .name, .description and .args.", "label": "supported", "evidence_anchor": "multiply.args"}
+{"id": 14, "lesson": "05_workflow_patterns", "claim": "HTTP 4xx errors such as 400, 401, 403 and 404 are client errors that should be fixed rather than retried.", "label": "supported", "evidence_anchor": "are client errors; correct the request rather than retrying"}
+{"id": 15, "lesson": "05_workflow_patterns", "claim": "HTTP 401 and 403 errors are transient and should be retried with exponential backoff.", "label": "contradicted", "evidence_anchor": "are client errors; correct the request rather than retrying"}
+{"id": 16, "lesson": "05_workflow_patterns", "claim": "Azure OpenAI enforces rate limits per deployment, measured in requests per minute and tokens per minute.", "label": "supported", "evidence_anchor": "per-deployment rate limits measured in RPM and TPM"}
+{"id": 17, "lesson": "05_workflow_patterns", "claim": "Vertex AI quotas cover requests per minute, requests per day and tokens per minute, and exceeding them returns HTTP 429.", "label": "supported", "evidence_anchor": "exceeding quotas results in 429"}
+{"id": 18, "lesson": "05_workflow_patterns", "claim": "When a Vertex AI quota is exceeded, the API returns HTTP 503 Service Unavailable.", "label": "contradicted", "evidence_anchor": "exceeding quotas results in 429"}
+{"id": 19, "lesson": "05_workflow_patterns", "claim": "In the orchestrator-worker pattern the number of workers is decided at run time, while the parallelization pattern follows a pre-defined path.", "label": "supported", "evidence_anchor": "number of workers is dynamic"}
+{"id": 20, "lesson": "05_workflow_patterns", "claim": "In the orchestrator-worker pattern the number of workers is fixed before the workflow starts.", "label": "contradicted", "evidence_anchor": "number of workers is dynamic"}
+{"id": 21, "lesson": "05_workflow_patterns", "claim": "Clients should read the Retry-After and X-RateLimit headers to calibrate their request throughput.", "label": "supported", "evidence_anchor": "Retry-After and X-RateLimit headers"}
+{"id": 22, "lesson": "05_workflow_patterns", "claim": "Using a temperature near 0.1 is recommended to reduce variance in outcomes.", "label": "supported", "evidence_anchor": "temperature near 0.1"}
+{"id": 23, "lesson": "05_workflow_patterns", "claim": "Using a temperature near 0.9 is recommended to reduce variance in outcomes.", "label": "contradicted", "evidence_anchor": "temperature near 0.1"}
+{"id": 24, "lesson": "08_react_practice", "claim": "LangChain's AgentExecutor has a max_iterations parameter that defaults to 10 to stop runaway loops.", "label": "supported", "evidence_anchor": "(default 10)"}
+{"id": 25, "lesson": "08_react_practice", "claim": "LangChain's AgentExecutor sets max_iterations to 25 by default.", "label": "contradicted", "evidence_anchor": "(default 10)"}
+{"id": 26, "lesson": "08_react_practice", "claim": "In the example agent trace, Lionel Messi was born in Rosario, Argentina.", "label": "supported", "evidence_anchor": "born in Rosario"}
+{"id": 27, "lesson": "08_react_practice", "claim": "In the example agent trace, Lionel Messi was born in Cordoba, Argentina.", "label": "contradicted", "evidence_anchor": "born in Rosario"}
+{"id": 28, "lesson": "08_react_practice", "claim": "The example agent reports that Buenos Aires has an average temperature of about 18°C (64°F).", "label": "supported", "evidence_anchor": "approximately 18°C (64°F)"}
+{"id": 29, "lesson": "08_react_practice", "claim": "The example agent reports that Buenos Aires has an average temperature of about 25°C (77°F).", "label": "contradicted", "evidence_anchor": "approximately 18°C (64°F)"}
+{"id": 30, "lesson": "08_react_practice", "claim": "Setting the temperature to 0 or a low value makes an agent's decisions more deterministic, which helps with tool use.", "label": "supported", "evidence_anchor": "temperature=0 (or low)"}
+{"id": 31, "lesson": "08_react_practice", "claim": "Setting a high temperature makes an agent's tool-use decisions more deterministic.", "label": "contradicted", "evidence_anchor": "temperature=0 (or low)"}
+{"id": 32, "lesson": "08_react_practice", "claim": "The ReAct paper compares Act-only prompting with ReAct prompting on an ALFWorld game.", "label": "supported", "evidence_anchor": "Act-only and (b) ReAct"}
+{"id": 33, "lesson": "08_react_practice", "claim": "Text-parsing ReAct implementations need brittle parsing logic and careful prompt engineering to keep outputs machine-readable.", "label": "supported", "evidence_anchor": "brittle parsing logic"}
+{"id": 34, "lesson": "06_tools", "claim": "The OpenAI Assistants API allows up to 128 tools per assistant.", "label": "not_found", "evidence_anchor": ""}
+{"id": 35, "lesson": "06_tools", "claim": "LangChain's @tool decorator was introduced in LangChain version 0.0.150.", "label": "not_found", "evidence_anchor": ""}
+{"id": 36, "lesson": "06_tools", "claim": "Gemini function calling accepts at most 64 function declarations per request.", "label": "not_found", "evidence_anchor": ""}
+{"id": 37, "lesson": "06_tools", "claim": "Anthropic released the Model Context Protocol in November 2024.", "label": "not_found", "evidence_anchor": ""}
+{"id": 38, "lesson": "06_tools", "claim": "Pydantic v2 validates data 17x faster than Pydantic v1.", "label": "not_found", "evidence_anchor": ""}
+{"id": 39, "lesson": "06_tools", "claim": "OpenAI truncates tool descriptions longer than 1,024 characters.", "label": "not_found", "evidence_anchor": ""}
+{"id": 40, "lesson": "06_tools", "claim": "LangChain's StructuredTool supports at most 10 arguments per tool.", "label": "not_found", "evidence_anchor": ""}
+{"id": 41, "lesson": "06_tools", "claim": "Red-team studies found prompt injection succeeds against most deployed LLM chatbots.", "label": "not_found", "evidence_anchor": ""}
+{"id": 42, "lesson": "05_workflow_patterns", "claim": "Anthropic's API rate limits reset once a day at midnight UTC.", "label": "not_found", "evidence_anchor": ""}
+{"id": 43, "lesson": "05_workflow_patterns", "claim": "Exponential backoff should cap the wait between retries at 64 seconds.", "label": "not_found", "evidence_anchor": ""}
+{"id": 44, "lesson": "05_workflow_patterns", "claim": "Azure OpenAI's default GPT-4 quota is 40,000 tokens per minute.", "label": "not_found", "evidence_anchor": ""}
+{"id": 45, "lesson": "05_workflow_patterns", "claim": "OpenAI's Batch API gives a 50% discount compared with synchronous requests.", "label": "not_found", "evidence_anchor": ""}
+{"id": 46, "lesson": "05_workflow_patterns", "claim": "A circuit breaker should open after 5 consecutive failed requests.", "label": "not_found", "evidence_anchor": ""}
+{"id": 47, "lesson": "05_workflow_patterns", "claim": "LangGraph was released by LangChain in January 2024.", "label": "not_found", "evidence_anchor": ""}
+{"id": 48, "lesson": "05_workflow_patterns", "claim": "Semantic caching cuts LLM response latency by 40% on average.", "label": "not_found", "evidence_anchor": ""}
+{"id": 49, "lesson": "08_react_practice", "claim": "LangChain's AgentExecutor sets max_execution_time to 60 seconds by default.", "label": "not_found", "evidence_anchor": ""}
+{"id": 50, "lesson": "08_react_practice", "claim": "Gemini 1.5 Pro has a context window of 2 million tokens.", "label": "not_found", "evidence_anchor": ""}
+{"id": 51, "lesson": "08_react_practice", "claim": "The Messi example agent needed 7 tool calls to reach its final answer.", "label": "not_found", "evidence_anchor": ""}
+{"id": 52, "lesson": "08_react_practice", "claim": "The Wikipedia search tool returns at most 500 results per query.", "label": "not_found", "evidence_anchor": ""}
+{"id": 53, "lesson": "08_react_practice", "claim": "Gemini's function calling was first released in January 2024.", "label": "not_found", "evidence_anchor": ""}

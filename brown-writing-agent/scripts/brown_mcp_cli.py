@@ -10,6 +10,7 @@ Usage:
     python scripts/brown_mcp_cli.py edit-article --dir-path /path/to/article --human-feedback "Improve the introduction"
     python scripts/brown_mcp_cli.py edit-text --dir-path /path/to/article --human-feedback "Make this clearer"
 --first-line 10 --last-line 20
+    python scripts/brown_mcp_cli.py verify-article --dir-path /path/to/article
 """
 
 import asyncio
@@ -185,6 +186,23 @@ async def edit_selected_text(dir_path: Path, human_feedback: str, first_line: in
     except Exception as e:
         logger.error(f"Selected text editing failed: {e}")
         raise click.ClickException(f"Selected text editing failed: {e}")
+
+
+@cli.command()
+@click.option(
+    "--dir-path", type=click.Path(exists=True, path_type=Path), required=True, help="Directory with article.md and research.md"
+)
+@async_command
+async def verify_article(dir_path: Path) -> None:
+    """Fact-check article.md against research.md and print the report (also saved as fact_check.md)."""
+    logger.info(f"Fact-checking article in: {dir_path}")
+    try:
+        async with client:
+            result = await client.call_tool("verify_article", {"dir_path": str(dir_path.resolve())})
+            print("".join(item.text for item in result.content if hasattr(item, "text")))
+    except Exception as e:
+        logger.error(f"Fact-check failed: {e}")
+        raise click.ClickException(f"Fact-check failed: {e}")
 
 
 def _parse_edit_article_result(result: str) -> str:

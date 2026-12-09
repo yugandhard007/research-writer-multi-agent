@@ -107,9 +107,7 @@ async def _generate_article_workflow(inputs: GenerateArticleInput, config: Runna
         if app_config.fact_check.enabled:
             report = await verify_claims(article, context["research"])
             save_fact_check_report(report, dir_path / app_config.context.build_article_uri(i - 1).with_suffix(".fact_check.json"))
-            writer(
-                WorkflowProgress(progress=p_review, message=f"Fact-checked article {i - 1}: {report.summary()}").model_dump(mode="json")
-            )
+            writer(WorkflowProgress(progress=p_review, message=f"Fact-checked article {i - 1}: {report.summary()}").model_dump(mode="json"))
             # Factual fixes go first: a well-styled but wrong article is the worst outcome.
             fact_reviews = report.to_reviews(app_config.fact_check.max_reviews)
             reviews = reviews.model_copy(update={"reviews": fact_reviews + reviews.reviews})

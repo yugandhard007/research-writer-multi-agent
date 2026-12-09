@@ -153,7 +153,7 @@ class ClaimVerifier:
         judge_model: Runnable,
         *,
         max_claims: int = 30,
-        top_k: int = 4,
+        top_k: int = 6,
         batch_size: int = 8,
         index: ResearchIndex | None = None,
     ) -> None:

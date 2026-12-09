@@ -37,7 +37,16 @@ brown-edit-selected-text: # Run the Brown MCP client to edit a selected text sec
 	uv run python scripts/brown_mcp_cli.py edit-selected-text --dir-path $(DIR_PATH) --human-feedback "$(HUMAN_FEEDBACK)" --first-line $(FIRST_LINE) --last-line $(LAST_LINE)
 
 
+brown-verify-article: # Fact-check an existing article.md against research.md in DIR_PATH.
+	uv run python scripts/brown_mcp_cli.py verify-article --dir-path $(DIR_PATH)
+
 # --- Evals ---
+
+brown-fact-check-eval-offline: # Score the no-LLM baselines on the labelled claim set (no API key needed).
+	uv run python -m scripts.fact_check_eval --verifier all
+
+brown-fact-check-eval: # Score the LLM claim verifier on the labelled claim set (needs GOOGLE_API_KEY).
+	uv run python -m scripts.fact_check_eval --verifier llm --out outputs/fact_check_eval_llm.json
 
 brown-create-eval-dataset: # Create the evaluation dataset for Brown.
 	uv run python -m scripts.brown_create_eval_dataset \

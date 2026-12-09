@@ -64,7 +64,7 @@ class FactCheckConfig(BaseModel):
 
     enabled: bool = Field(default=False, description="Run the claim verifier inside the generate-article loop.")
     max_claims: Annotated[int, Ge(1)] = Field(default=30, description="Most claims extracted per article version.")
-    top_k: Annotated[int, Ge(1)] = Field(default=4, description="Research chunks retrieved per claim.")
+    top_k: Annotated[int, Ge(1)] = Field(default=6, description="Research chunks retrieved per claim.")
     batch_size: Annotated[int, Ge(1)] = Field(default=8, description="Claims judged per LLM call.")
     max_reviews: Annotated[int, Ge(0)] = Field(default=5, description="Most fact-check reviews passed to the editor per iteration.")
 
