@@ -6,6 +6,11 @@ from typing import Any
 
 import pytest
 
+# Point the app at the mocked (fake-model) config before any brown module reads settings.
+# A session fixture runs too late: settings and the app config are cached on first access,
+# which happens at import time during collection.
+os.environ["CONFIG_FILE"] = str(Path(__file__).parent / "fixtures" / "configs" / "mocked.yaml")
+
 from brown.entities.articles import Article, ArticleExample, ArticleExamples, SelectedText
 from brown.entities.guidelines import ArticleGuideline
 from brown.entities.media_items import MediaItems
