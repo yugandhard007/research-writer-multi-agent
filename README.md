@@ -1,152 +1,152 @@
-# Nova + Brown: Multi-Agent Blog Writer
+# Research → Write → Verify: a fact-checked multi-agent blog writer
 
+Three LLM agents, served over the Model Context Protocol (MCP), turn a short article brief into a researched,
+reviewed and **fact-checked** technical article:
 
-Two AI agents that work together to research and write technical blog articles:
-
-- **Nova** (research agent) reads your `article_guideline.md`, collects sources (web search, scraped pages, GitHub repos, YouTube transcripts, local files), filters them by quality, and writes a single `research.md`.
-- **Brown** (writing agent) takes the guideline + research, generates diagrams, writes a draft, then reviews and edits it in a loop until it meets the guideline and the writing profiles. Output: `article.md`.
-
-Both agents are **MCP servers**, so you can drive them from the included terminal clients or from any MCP client (Claude Desktop, Cursor, Claude Code).
-
-**Start here:** open `docs/problem_statement.html` (the project brief) and then `docs/solution.html` (a detailed walkthrough of the design, the code and what every run looks like) in your browser.
+- **Nova** (research) reads `article_guideline.md`, gathers sources (web search, scraped pages, GitHub repos,
+  YouTube transcripts, local files), filters them and writes `research.md`.
+- **Brown** (writing) drafts the article from the guideline and research, then reviews and edits it in a loop
+  against the guideline and a set of writing profiles.
+- **Claim verifier** (my addition) extracts every factual claim from each draft, retrieves evidence for it from
+  the research, has an LLM judge label it *supported / contradicted / not found*, and rejects any verdict whose
+  quoted evidence is not actually in the research. Contradicted and unsupported claims go back to Brown's editor
+  as reviews, ahead of style comments.
 
 ```
-article_guideline.md ──► Nova (research) ──► research.md ──► Brown (writing) ──► article.md
+article_guideline.md ─► Nova ─► research.md ─► Brown (draft ⇄ review/edit) ─► article.md + fact_check.md
+                                                      ▲            │
+                                                      └─ Verifier ◄┘
 ```
+
+## Why the verifier
+
+A writing agent paraphrases and compresses its research, and small details drift: a default value, an error
+code, a version number. A style reviewer does not catch that, because the sentence still reads well. Before this
+change, Brown had no step that compared the article with the research at all.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    G[article_guideline.md] --> N[Nova research agent<br/>MCP server]
+    N -->|search, scrape, select| R[research.md]
+    G --> W
+    R --> W[Brown: write draft]
+    W --> A[article_00N.md]
+    A --> RV[Brown: style review]
+    A --> X[Claim extractor<br/>LLM, structured output]
+    X --> B[BM25 retrieval<br/>top-6 research chunks per claim]
+    R --> B
+    B --> J[LLM judge<br/>supported / contradicted / not found + quote]
+    J --> Q{Quote found<br/>in research?}
+    Q -->|no| NF[downgrade to not found]
+    Q -->|yes| V[keep verdict]
+    NF --> FR[fact-check reviews]
+    V --> FR
+    FR --> E[Brown: edit]
+    RV --> E
+    E --> A
+    A -->|final| F[article.md + fact_check.md]
+```
+
+Design choices:
+
+| Decision | Why |
+|---|---|
+| Claim-level, three-way verdicts | Points the editor at the exact sentence, and separates "wrong" from "unsupported" (the same idea as FActScore and SAFE). |
+| BM25 retrieval, no embeddings | Research files reach 500 KB. BM25 is deterministic, needs no network, and is testable offline. Recall@6 is 97% on the labelled set. |
+| Judge sees only retrieved evidence | Stops the judge from "supporting" a claim from its own memory. |
+| Deterministic quote check | Judges can invent evidence too. A supported or contradicted verdict is kept only if its quote is in the research, and a quote with a changed number never matches. |
+| Flagged claims become `Review`s | Reuses Brown's existing editor. Factual reviews are placed first. |
+
+## Results
+
+Labelled claim set: 54 hand-written claims about three research files from the evaluation dataset
+(20 supported, 14 contradicted by one changed detail, 20 plausible but absent). Each supported or contradicted
+claim is anchored to the research span that settles it
+([claims.jsonl](brown-writing-agent/inputs/evals/fact_check/claims.jsonl)).
+
+| Verifier | 3-class accuracy | Flag precision | Flag recall | Contradictions caught | Supported claims kept |
+|---|---|---|---|---|---|
+| None (Brown before this change) | 37% | – | 0% | 0% | 100% |
+| Lexical baseline (BM25 + word coverage ≥ 0.75) | 56% | 72% | 76% | 43% | 50% |
+| LLM judge + quote check | *run `make fact-check-eval`* | | | | |
+
+Retrieval recall (the settling span is in the top-k chunks): 71% at k=1, 91% at k=4, **97% at k=6**, 100% at k=8.
+The lexical baseline shows why the judge has to be an LLM: "prompt injection is LLM01" and "prompt injection is
+LLM07" share almost every word, so overlap alone cannot tell them apart without also rejecting half of the true
+claims. Raw numbers: [docs/results](docs/results/).
+
+## Quick start
+
+Requirements: [`uv`](https://docs.astral.sh/uv/) and a `GOOGLE_API_KEY` (Gemini; the free tier from Google AI Studio
+is enough for Brown and the verifier). Nova also needs `PPLX_API_KEY` (or `TAVILY_API_KEY` with
+`WEB_SEARCH_PROVIDER=tavily`) and `FIRECRAWL_API_KEY`.
+
+```bash
+make install                       # uv sync in all five projects
+make test                          # 254 Brown tests + 7 Nova tests, fake models, no keys needed
+make fact-check-eval-offline       # labelled-set baselines, no keys needed
+```
+
+Create `.env` files from the `.env.example` next to each project, then:
+
+```bash
+# Write an article from existing research (Brown + verifier)
+make brown-generate DIR_PATH=inputs/tests/00_sample_tiny
+
+# Fact-check any article.md against its research.md
+make brown-verify DIR_PATH=/absolute/path/to/folder
+
+# Score the LLM verifier on the labelled claim set
+make fact-check-eval
+
+# Research + write in one go: start both agents, then the client
+make nova-http      # terminal 1, http://localhost:8001/mcp
+make brown-http     # terminal 2, http://localhost:8002/mcp
+make client         # terminal 3
+```
+
+`inputs/demo/llm-fact-checking/article_guideline.md` is a ready brief (an article about this very technique) to run
+the full research → write → verify loop on. `.mcp.json` starts Nova and Brown over stdio for Claude Code,
+Claude Desktop or Cursor.
+
+Each generated folder ends up with `article_000.md … article.md`, a JSON fact-check report per version
+(`article_000.fact_check.json`, …) and a readable `fact_check.md` for the final article.
 
 ## Project layout
 
 ```
-nova-brown-blog-agent/
-├── docs/                       # problem statement + detailed solution walkthrough (HTML)
-├── nova-research-agent/        # Nova: research agent
-│   ├── mcp_server/             #   MCP server with the research tools
-│   ├── mcp_client/             #   interactive terminal client (runs Nova in-process)
-│   └── data/                   #   sample article guidelines to research
-├── brown-writing-agent/        # Brown: writing agent (LangGraph + FastMCP)
-│   ├── src/brown/              #   workflows, nodes, entities, MCP server, evals
-│   ├── configs/                #   model + review-loop settings (gemini-flash.yaml is the default)
-│   ├── inputs/profiles/        #   writing style profiles + author persona (yugandhar_dhande.md)
-│   ├── inputs/examples/        #   example articles used as style references
-│   ├── inputs/tests/           #   sample input folders to try Brown on
-│   └── inputs/evals/           #   evaluation dataset (Opik)
-├── nova-brown-integration/     # Run Nova + Brown together
-│   ├── mcp_server/             #   one composed MCP server exposing both agents
-│   └── mcp_client/             #   terminal client that talks to both agents
-├── .mcp.json                   # Ready-made config for MCP clients (stdio)
-├── Makefile                    # Shortcuts for the commands below
-└── ruff.toml                   # Lint/format settings
+├── nova-research-agent/       # Nova: MCP server with the research tools + terminal client
+├── brown-writing-agent/       # Brown: LangGraph workflows, nodes, MCP server, evals
+│   └── src/brown/
+│       ├── grounding/         #   (new) research splitting, BM25 retrieval, quote check
+│       ├── entities/claims.py #   (new) claims, verdicts, fact-check report
+│       ├── nodes/claim_verifier.py   # (new) extractor, judge, verifier
+│       └── workflows/         #   generate / edit workflows (+ new fact_check.py)
+├── nova-brown-integration/    # composed MCP server + client for both agents
+├── inputs/demo/               # (new) brief for the demo run
+├── docs/results/              # (new) evaluation outputs
+└── .github/workflows/ci.yml   # (new) tests, lint and offline eval on every push
 ```
 
-Each folder with a `pyproject.toml` is its own `uv` project with its own virtual environment.
+## Stack
 
-## Requirements
+Python 3.12 / 3.14, LangGraph, LangChain, FastMCP, Gemini (google-genai), Pydantic, Opik (optional tracing),
+Perplexity / Tavily / Firecrawl (Nova's research tools), pytest, ruff, uv, GitHub Actions.
 
-- [`uv`](https://docs.astral.sh/uv/) (it downloads the right Python version for each project: 3.12 for Nova, 3.14 for Brown)
-- GNU Make (optional, for the shortcuts)
-- API keys:
+## What I'd do next
 
-| Key | Used by | Required? |
-|---|---|---|
-| `GOOGLE_API_KEY` | Nova, Brown, clients (Gemini models) | Yes |
-| `PPLX_API_KEY` | Nova web search (default provider) | Yes for Nova |
-| `FIRECRAWL_API_KEY` | Nova web scraping | Yes for Nova |
-| `TAVILY_API_KEY` | Nova web search, if `WEB_SEARCH_PROVIDER=tavily` | Optional |
-| `GITHUB_TOKEN` | Nova, private GitHub repos | Optional |
-| `OPIK_API_KEY` | Tracing + evals in Opik | Optional |
+- Try an NLI (entailment) model as a cheaper first-pass judge and send only uncertain claims to the LLM.
+- Check code samples in articles by executing them, not only by quoting docs.
+- Grow the labelled set with claims taken from real generated drafts, not only hand-written ones.
 
-## Setup
+## Credits and license
 
-```bash
-make install          # runs `uv sync` in all five projects
-```
+Nova and Brown started from an open-source Apache-2.0 workshop codebase (see `LICENSE` for the original
+copyright notices). My work on top of it: the claim verifier and its integration into Brown's loop, the
+grounding module, the labelled claim set and evaluation, the MCP tool and CLI command, a fix to the test setup
+(27 of 225 tests failed on a clean checkout), the root Makefile and MCP config, the demo brief and CI.
+The commit history separates the imported code from these changes.
 
-Create a `.env` in every project you use, from its `.env.example`:
-
-```bash
-cp nova-research-agent/mcp_server/.env.example     nova-research-agent/mcp_server/.env
-cp nova-research-agent/mcp_client/.env.example     nova-research-agent/mcp_client/.env
-cp brown-writing-agent/.env.example                brown-writing-agent/.env
-cp nova-brown-integration/mcp_client/.env.example  nova-brown-integration/mcp_client/.env
-```
-
-Then fill in your keys.
-
-## Run
-
-### 1. Brown only: write an article from existing research
-
-```bash
-make brown-generate DIR_PATH=inputs/tests/00_sample_tiny
-```
-
-The folder must contain `article_guideline.md` and `research.md`. Brown saves every draft (`article_000.md`, `article_001.md`, ...) and the final `article.md` in the same folder. See `brown-writing-agent/README.md` for editing a whole article or a selected range of lines.
-
-### 2. Nova only: research a topic
-
-```bash
-make nova-client
-```
-
-At the `👤 You:` prompt:
-
-```text
-/prompt/full_research_instructions_prompt
-The research folder is /absolute/path/to/nova-research-agent/data/research_function_calling. Run the complete workflow.
-```
-
-Nova writes `research.md` into that folder. See `nova-research-agent/README.md` for details.
-
-### 3. Nova + Brown together: research and write in one go
-
-Start both agents as HTTP servers (one terminal each):
-
-```bash
-make nova-http        # Nova  on http://localhost:8001/mcp
-make brown-http       # Brown on http://localhost:8002/mcp
-```
-
-Then, in a third terminal:
-
-```bash
-make client
-```
-
-Or expose both agents behind one endpoint with the composed server:
-
-```bash
-make composed-http    # Nova + Brown on http://localhost:8003/mcp
-make client-composed
-```
-
-In the client, load the end-to-end prompt and give it a folder that contains an `article_guideline.md`:
-
-```text
-/prompt/full_research_and_writing_workflow?dir_path=/absolute/path/to/your/article_folder
-```
-
-(With `make client`, prompt names carry the server prefix; run `/prompts` to see them.)
-
-### 4. From Claude Desktop, Cursor or Claude Code
-
-`.mcp.json` at the project root starts Nova and Brown over stdio. Open the project in Claude Code or Cursor, or copy the two entries into your client's MCP config (use absolute paths there).
-
-## Tests and quality checks
-
-```bash
-make test     # Brown unit + integration tests (fake models, no API calls)
-make lint     # ruff format check + lint for all projects
-```
-
-## How Brown writes
-
-1. Loads the guideline, research, writing profiles and example articles.
-2. Generates the Mermaid diagrams the guideline asks for.
-3. Writes a first draft.
-4. Reviews the draft against the guideline and profiles, then edits it. Repeats up to `num_reviews` times (stops early when the reviewer has no comments).
-
-Change models, the number of review rounds and other settings in `brown-writing-agent/configs/gemini-flash.yaml`. The author voice comes from `brown-writing-agent/inputs/profiles/character_profiles/yugandhar_dhande.md`.
-
-## License
-
-Apache License 2.0. See `LICENSE`.
+Licensed under the Apache License 2.0.

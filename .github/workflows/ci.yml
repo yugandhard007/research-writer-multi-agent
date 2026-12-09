@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      OPIK_TRACK_DISABLE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Brown tests (fake models, no API keys)
+        working-directory: brown-writing-agent
+        run: |
+          uv sync --frozen
+          uv run ruff check src tests scripts
+          uv run pytest -q
+      - name: Nova server tests
+        working-directory: nova-research-agent/mcp_server
+        run: |
+          uv sync --frozen
+          uv run pytest -q tests
+      - name: Fact-check eval (offline baselines)
+        working-directory: brown-writing-agent
+        run: uv run python -m scripts.fact_check_eval --verifier all

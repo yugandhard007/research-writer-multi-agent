@@ -433,6 +433,33 @@ make brown-edit-selected-text \
 
 ---
 
+## 7b. Fact-checking (claim verifier)
+
+With `fact_check.enabled: true` (the default in `configs/gemini-flash.yaml` and `configs/gemini-pro.yaml`), every
+article version is fact-checked against `research.md` during generation:
+
+1. `extract_claims` pulls out up to `max_claims` atomic factual claims.
+2. BM25 retrieves the `top_k` best research chunks for each claim (`src/brown/grounding/`).
+3. `judge_claims` labels each claim `supported`, `contradicted` or `not_found` and quotes its evidence.
+4. A verdict whose quote is not in the research is downgraded to `not_found`.
+
+Contradicted and unsupported claims are added to the editor's reviews (profile `factual_grounding`), ahead of the
+style reviews. Outputs: `article_XXX.fact_check.json` per version, `article.fact_check.json` and `fact_check.md`
+for the final article.
+
+Check an existing article without regenerating it:
+
+```bash
+uv run python scripts/brown_mcp_cli.py verify-article --dir-path /path/to/folder
+```
+
+Evaluate the verifier on the labelled claim set (`inputs/evals/fact_check/claims.jsonl`):
+
+```bash
+uv run python -m scripts.fact_check_eval --verifier all   # offline baselines
+uv run python -m scripts.fact_check_eval --verifier llm   # LLM judge, needs GOOGLE_API_KEY
+```
+
 ## 8. Troubleshooting & Tips
 
 ### Common Issues

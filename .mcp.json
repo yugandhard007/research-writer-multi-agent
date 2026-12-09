@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nova-research": {
+      "command": "uv",
+      "args": ["--directory", "nova-research-agent/mcp_server", "run", "-m", "src.server", "--transport", "stdio"]
+    },
+    "brown-writer": {
+      "command": "uv",
+      "args": ["--directory", "brown-writing-agent", "run", "-m", "brown.mcp.server", "--transport", "stdio"]
+    }
+  }
+}
