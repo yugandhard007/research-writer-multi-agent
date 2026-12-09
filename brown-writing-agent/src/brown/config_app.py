@@ -59,6 +59,16 @@ class NodeConfig(BaseModel):
     tools: dict[str, ToolConfig]
 
 
+class FactCheckConfig(BaseModel):
+    """Settings for the claim verifier that checks the article against the research."""
+
+    enabled: bool = Field(default=False, description="Run the claim verifier inside the generate-article loop.")
+    max_claims: Annotated[int, Ge(1)] = Field(default=30, description="Most claims extracted per article version.")
+    top_k: Annotated[int, Ge(1)] = Field(default=4, description="Research chunks retrieved per claim.")
+    batch_size: Annotated[int, Ge(1)] = Field(default=8, description="Claims judged per LLM call.")
+    max_reviews: Annotated[int, Ge(0)] = Field(default=5, description="Most fact-check reviews passed to the editor per iteration.")
+
+
 class AppConfig(BaseModel):
     """Top-level app config: context paths, memory, review-loop limits and per-node model settings."""
 
@@ -72,6 +82,7 @@ class AppConfig(BaseModel):
         Field(default=5, description="Maximum reviews the article reviewer may emit per call (caps the editor's context window)."),
     ]
     nodes: dict[str, NodeConfig]
+    fact_check: FactCheckConfig = Field(default_factory=FactCheckConfig)
 
     @field_validator("nodes", mode="before")
     @classmethod

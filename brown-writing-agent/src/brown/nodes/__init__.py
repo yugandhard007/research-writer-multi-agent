@@ -6,6 +6,7 @@ from brown.nodes.base import ToolNode
 
 from .article_reviewer import ArticleReviewer
 from .article_writer import ArticleWriter
+from .claim_verifier import ClaimExtractor, ClaimJudge, ClaimVerifier
 from .media_generator import MediaGeneratorOrchestrator, Toolkit
 from .tool_nodes import MermaidDiagramGenerator
 
@@ -14,4 +15,4 @@ TOOL_NODES: dict[str, Type[ToolNode]] = {
 }
 
 
-__all__ = ["ArticleWriter", "MediaGeneratorOrchestrator", "Toolkit", "MermaidDiagramGenerator", "ArticleReviewer", "TOOL_NODES"]
+__all__ = ["ArticleWriter", "MediaGeneratorOrchestrator", "Toolkit", "MermaidDiagramGenerator", "ArticleReviewer", "ClaimExtractor", "ClaimJudge", "ClaimVerifier", "TOOL_NODES"]

@@ -146,7 +146,16 @@ def build_short_term_memory(app_config: AppConfig):
 def build_model(
     app_config: AppConfig,
     *,
-    node: Literal["write_article", "review_article", "generate_media_items", "edit_article", "review_selected_text", "edit_selected_text"],
+    node: Literal[
+        "write_article",
+        "review_article",
+        "generate_media_items",
+        "edit_article",
+        "review_selected_text",
+        "edit_selected_text",
+        "extract_claims",
+        "judge_claims",
+    ],
 ) -> tuple[Runnable, Toolkit]:
     """Build the chat model configured for a workflow node, plus the tools bound to it.
 
@@ -157,6 +166,9 @@ def build_model(
     Returns:
         A tuple of (chat model, toolkit). The toolkit is empty when the node has no tools.
     """
+    # The claim-verifier nodes are optional in the YAML: fall back to the reviewer's model settings.
+    if node in ("extract_claims", "judge_claims") and node not in app_config.nodes:
+        node = "review_article"
     model = app_config.nodes[node]
 
     node_model_client = get_model(model.model_id, model.config)

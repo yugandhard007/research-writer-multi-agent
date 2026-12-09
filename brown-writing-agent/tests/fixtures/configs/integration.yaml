@@ -22,6 +22,9 @@ memory:
   checkpointer: "in_memory"
 num_reviews: 1
 max_reviews_per_iteration: 2
+fact_check:
+  enabled: true
+  max_claims: 10
 nodes:
   generate_media_items:
     model_id: "fake"
@@ -66,3 +69,11 @@ nodes:
       temperature: 0.1
       include_thoughts: false
       thinking_budget: null
+  extract_claims:
+    model_id: "fake"
+    model_config:
+      temperature: 0.0
+  judge_claims:
+    model_id: "fake"
+    model_config:
+      temperature: 0.0

@@ -28,6 +28,7 @@ from brown.workflows import (
     build_edit_selected_text_workflow,
     build_generate_article_workflow,
 )
+from brown.workflows.fact_check import fact_check_article
 from brown.workflows.types import WorkflowProgress
 
 app_config = load_app_config()
@@ -333,6 +334,28 @@ async def edit_selected_text(
                 final_result = chunk_data
 
     return final_result or "Selected text editing completed successfully!"
+
+
+@mcp.tool
+async def verify_article(dir_path: Path, ctx: Context) -> str:
+    """Fact-check an existing article against the research it was written from.
+
+    Extracts the article's factual claims, retrieves research evidence for each with BM25,
+    asks an LLM judge for a verdict (supported / contradicted / not_found) with a verbatim quote,
+    and rejects any verdict whose quote is not in the research. Writes ``fact_check.md`` and
+    ``fact_check.json`` next to the article.
+
+    Args:
+        dir_path: Directory containing ``article.md`` and ``research.md``.
+        ctx: MCP context for progress messages.
+
+    Returns:
+        The fact-check report in Markdown.
+    """
+    await ctx.info(f"Fact-checking {dir_path / app_config.context.article_uri}")
+    report = await fact_check_article(Path(dir_path), app_config)
+    await ctx.info(f"Fact-check summary: {report.summary()}")
+    return report.to_markdown()
 
 
 @mcp.resource("resource://config/app", mime_type="application/json")

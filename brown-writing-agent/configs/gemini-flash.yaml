@@ -15,6 +15,12 @@ memory:
   checkpointer: "in_memory"
 num_reviews: 3
 max_reviews_per_iteration: 5
+fact_check:
+  enabled: true
+  max_claims: 30
+  top_k: 4
+  batch_size: 8
+  max_reviews: 5
 nodes:
   generate_media_items:
     model_id: "google_genai:gemini-3.5-flash"
@@ -54,3 +60,15 @@ nodes:
     model_config:
       include_thoughts: false
       thinking_level: low
+  extract_claims:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: low
+  judge_claims:
+    model_id: "google_genai:gemini-3.5-flash"
+    model_config:
+      temperature: 0.0
+      include_thoughts: false
+      thinking_level: medium

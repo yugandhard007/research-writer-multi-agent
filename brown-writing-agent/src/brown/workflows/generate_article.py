@@ -14,6 +14,7 @@ from brown.base import Loader
 from brown.builders import build_article_renderer, build_loaders, build_model
 from brown.config_app import get_app_config
 from brown.entities.articles import Article, ArticleExamples
+from brown.entities.claims import FactCheckReport
 from brown.entities.guidelines import ArticleGuideline
 from brown.entities.media_items import MediaItem, MediaItems
 from brown.entities.profiles import ArticleProfiles
@@ -21,6 +22,7 @@ from brown.entities.research import Research
 from brown.entities.reviews import ArticleReviews
 from brown.nodes.article_reviewer import ArticleReviewer
 from brown.nodes.article_writer import ArticleWriter
+from brown.nodes.claim_verifier import ClaimVerifier
 from brown.nodes.media_generator import MediaGeneratorOrchestrator
 from brown.workflows.types import WorkflowProgress
 
@@ -102,6 +104,16 @@ async def _generate_article_workflow(inputs: GenerateArticleInput, config: Runna
         reviews = await generate_reviews(article, context["article_guideline"], context["profiles"])
         writer(WorkflowProgress(progress=p_review, message="Generated reviews").model_dump(mode="json"))
 
+        if app_config.fact_check.enabled:
+            report = await verify_claims(article, context["research"])
+            save_fact_check_report(report, dir_path / app_config.context.build_article_uri(i - 1).with_suffix(".fact_check.json"))
+            writer(
+                WorkflowProgress(progress=p_review, message=f"Fact-checked article {i - 1}: {report.summary()}").model_dump(mode="json")
+            )
+            # Factual fixes go first: a well-styled but wrong article is the worst outcome.
+            fact_reviews = report.to_reviews(app_config.fact_check.max_reviews)
+            reviews = reviews.model_copy(update={"reviews": fact_reviews + reviews.reviews})
+
         # Early stop: no reviews means the article already satisfies all requirements, so there is
         # nothing to edit and further review/edit iterations are unnecessary.
         if not reviews.reviews:
@@ -136,6 +148,13 @@ async def _generate_article_workflow(inputs: GenerateArticleInput, config: Runna
 
     article_path = dir_path / app_config.context.article_uri
     article_renderer.render(article, output_uri=article_path)
+
+    if app_config.fact_check.enabled:
+        report = await verify_claims(article, context["research"])
+        save_fact_check_report(report, article_path.with_suffix(".fact_check.json"))
+        (dir_path / "fact_check.md").write_text(report.to_markdown(), encoding="utf-8")
+        writer(WorkflowProgress(progress=99, message=f"Fact-checked final article: {report.summary()}").model_dump(mode="json"))
+
     writer(WorkflowProgress(progress=100, message=f"Final article rendered to `{article_path}`").model_dump(mode="json"))
 
     return f"Final article rendered to`{article_path}`."
@@ -238,3 +257,25 @@ async def edit_based_on_reviews(
     article = await article_writer.ainvoke()
 
     return cast(Article, article)
+
+
+@task(retry_policy=retry_policy)
+async def verify_claims(article: Article, research: Research) -> FactCheckReport:
+    """Extract the article's factual claims and check each one against the research."""
+    extractor_model, _ = build_model(app_config, node="extract_claims")
+    judge_model, _ = build_model(app_config, node="judge_claims")
+    settings = app_config.fact_check
+    verifier = ClaimVerifier(
+        research=research,
+        extractor_model=extractor_model,
+        judge_model=judge_model,
+        max_claims=settings.max_claims,
+        top_k=settings.top_k,
+        batch_size=settings.batch_size,
+    )
+    return await verifier.ainvoke(article)
+
+
+def save_fact_check_report(report: FactCheckReport, path: Path) -> None:
+    """Write a fact-check report as JSON next to the article version it describes."""
+    path.write_text(report.to_json(), encoding="utf-8")

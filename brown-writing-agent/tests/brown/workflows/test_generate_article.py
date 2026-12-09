@@ -28,3 +28,15 @@ class TestGenerateArticleWorkflow:
         # The raw (pre-review) article is persisted as `article_000.md`.
         assert (workflow_dir / "article_000.md").exists()
         assert isinstance(result, str)
+
+    @pytest.mark.integration
+    @pytest.mark.asyncio
+    async def test_generate_article_writes_fact_check_reports(self, workflow_dir: Path, run_workflow: Callable) -> None:
+        """With fact_check enabled, every reviewed version and the final article get a fact-check report."""
+        await run_workflow(build_generate_article_workflow, {"dir_path": workflow_dir})
+
+        assert (workflow_dir / "article_000.fact_check.json").exists()
+        assert (workflow_dir / "article.fact_check.json").exists()
+        report_md = (workflow_dir / "fact_check.md").read_text()
+        assert "# Fact-check report" in report_md
+        assert "Claims checked" in report_md
