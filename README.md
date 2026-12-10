@@ -3,6 +3,10 @@
 Three LLM agents, served over the Model Context Protocol (MCP), turn a short article brief into a researched,
 reviewed and **fact-checked** technical article:
 
+**Demo** (real offline evaluation, plus the recorded Gemini run results, about 31 s): [full video with captions](assets/demo.mp4)
+
+![Demo](assets/demo.gif)
+
 - **Nova** (research) reads `article_guideline.md`, gathers sources (web search, scraped pages, GitHub repos,
   YouTube transcripts, local files), filters them and writes `research.md`.
 - **Brown** (writing) drafts the article from the guideline and research, then reviews and edits it in a loop
